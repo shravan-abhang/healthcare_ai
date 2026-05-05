@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCore AI | Your Healthcare Assistant</title>
+    
+    <!-- External Assets -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{% static 'chatbot/css/style.css' %}">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-heartbeat"></i> MediCore AI</h2>
+            </div>
+            
+            <nav class="nav-group">
+                <button class="nav-item active" onclick="location.reload()">
+                    <i class="fas fa-comment-dots"></i> AI Chat
+                </button>
+                <button class="nav-item" onclick="checkSymptom()">
+                    <i class="fas fa-stethoscope"></i> Symptom Check
+                </button>
+                <button class="nav-item" onclick="getHospitals()">
+                    <i class="fas fa-hospital"></i> Nearby Hospitals
+                </button>
+                <button class="nav-item" onclick="updateProfile()">
+                    <i class="fas fa-user-circle"></i> Update Profile
+                </button>
+                <button class="nav-item" onclick="clearChat()">
+                    <i class="fas fa-trash-alt"></i> Clear History
+                </button>
+            </nav>
+
+            <div class="patient-info">
+                <h4>PATIENT PROFILE</h4>
+                <p><strong>Name:</strong> <span id="p-name">Anonymous</span></p>
+                <p><strong>Age:</strong> <span id="p-age">--</span></p>
+                <p><strong>City:</strong> <span id="p-city">--</span></p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="chat-main">
+            <header class="chat-header">
+                <div class="status">
+                    <span class="status-dot"></span> Online Assistant
+                </div>
+                <div class="actions">
+                    <i class="fas fa-shield-halved" title="Secure Encryption"></i>
+                </div>
+            </header>
+
+            <div class="chat-messages" id="chat-messages">
+                {% for msg in history %}
+                    <div class="message {{ msg.sender }}">
+                        <div class="message-content">{{ msg.text|linebreaksbr }}</div>
+                        <span class="message-time">{{ msg.created_at|date:"H:i" }}</span>
+                    </div>
+                {% empty %}
+                    <div class="message bot">
+                        <div class="message-content">Hello! I'm MediCore AI. How can I help you with your health today?</div>
+                        <span class="message-time">{% now "H:i" %}</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="chat-input-container">
+                <div class="input-wrapper">
+                    <input type="text" id="message-input" class="chat-input" placeholder="Ask anything about your health...">
+                    <button class="send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Map Modal -->
+    <div id="map-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-map-marked-alt"></i> Nearby Medical Centers</h3>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{% static 'chatbot/js/chat.js' %}"></script>
+</body>
+</html>
